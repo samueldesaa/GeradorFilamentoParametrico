@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const appUrl = 'http://127.0.0.1:5173';
+const appPort = 4173;
+const appUrl = `http://127.0.0.1:${appPort}`;
 const outputDir = fileURLToPath(new URL('../docs/imagens/', import.meta.url));
 const viewport = { width: 1440, height: 960 };
 
@@ -22,11 +23,36 @@ async function waitForServer(url, timeoutMs = 30_000) {
   throw new Error(`O servidor não respondeu em ${url}.`);
 }
 
+async function setBed(page, width, height) {
+  await page.locator('#bedW').fill(String(width));
+  await page.locator('#bedH').fill(String(height));
+  await page.locator('#bedH').press('Tab');
+  await page.waitForTimeout(300);
+}
+
+async function capture2D(page, filename) {
+  await page.waitForTimeout(250);
+  await page.locator('#canvasWrap').screenshot({ path: join(outputDir, filename) });
+}
+
+async function captureShape(page, shape, filename) {
+  await page.locator(`.profile[data-shape="${shape}"]`).click();
+  await capture2D(page, filename);
+}
+
+async function capture3D(page, filename) {
+  await page.locator('#buildBtn').click();
+  await page.locator('#three-root:not([hidden])').waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(1_000);
+  await page.locator('#canvasWrap').screenshot({ path: join(outputDir, filename) });
+  await page.locator('#backBtn').click();
+}
+
 async function main() {
   await mkdir(outputDir, { recursive: true });
-  const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1'], {
+  const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+  const server = spawn(process.execPath, [viteBin, '--host', '127.0.0.1', '--port', String(appPort), '--strictPort'], {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
   });
 
   let browser;
@@ -36,23 +62,24 @@ async function main() {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     await page.goto(appUrl, { waitUntil: 'networkidle' });
 
-    const preview = page.locator('#canvasWrap');
-    const shapes = [
+    for (const [shape, filename] of [
       ['round', 'preview-2d-espiral.png'],
       ['square', 'preview-2d-quadrado.png'],
       ['snake', 'preview-2d-cobrinha.png'],
-    ];
-
-    for (const [shape, filename] of shapes) {
-      await page.locator(`.profile[data-shape="${shape}"]`).click();
-      await page.waitForTimeout(250);
-      await preview.screenshot({ path: join(outputDir, filename) });
+    ]) {
+      await captureShape(page, shape, filename);
     }
+    await capture3D(page, 'preview-3d.png');
 
-    await page.locator('#buildBtn').click();
-    await page.locator('#three-root:not([hidden])').waitFor({ state: 'visible', timeout: 15_000 });
-    await page.waitForTimeout(1_000);
-    await preview.screenshot({ path: join(outputDir, 'preview-3d.png') });
+    await setBed(page, 300, 200);
+    for (const [shape, filename] of [
+      ['round', 'preview-2d-espiral-retangular.png'],
+      ['square', 'preview-2d-quadrado-retangular.png'],
+      ['snake', 'preview-2d-cobrinha-retangular.png'],
+    ]) {
+      await captureShape(page, shape, filename);
+    }
+    await capture3D(page, 'preview-3d-retangular.png');
   } finally {
     await browser?.close();
     server.kill();
