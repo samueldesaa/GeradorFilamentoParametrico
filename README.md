@@ -81,17 +81,17 @@ Esse limite também aponta oportunidades para contribuições futuras, como perf
 
 ## Imagens da ferramenta
 
-Esta seção fica preparada para receber capturas reais da aplicação. Sugestão de organização dos arquivos: `docs/imagens/`.
+As capturas reais da aplicação ficam em `docs/imagens/`.
 
 | Prévia 2D — espiral redonda | Prévia 2D — quadrada | Prévia 2D — cobrinha |
 |---|---|---|
-| **Imagem a inserir**  \n`docs/imagens/preview-2d-espiral.png` | **Imagem a inserir**  \n`docs/imagens/preview-2d-quadrado.png` | **Imagem a inserir**  \n`docs/imagens/preview-2d-cobrinha.png` |
+| ![Prévia 2D da espiral redonda](docs/imagens/preview-2d-espiral.png) | ![Prévia 2D do formato quadrado](docs/imagens/preview-2d-quadrado.png) | ![Prévia 2D do formato cobrinha](docs/imagens/preview-2d-cobrinha.png) |
 
 | Prévia 3D | Configuração em uma mesa retangular | Exportação no fatiador |
 |---|---|---|
-| **Imagem a inserir**  \n`docs/imagens/preview-3d.png` | **Imagem a inserir**  \n`docs/imagens/mesa-retangular.png` | **Imagem a inserir**  \n`docs/imagens/exportacao-stl.png` |
+| ![Prévia 3D](docs/imagens/preview-3d.png) | _Imagem a adicionar em_ `docs/imagens/mesa-retangular.png` | _Imagem a adicionar em_ `docs/imagens/exportacao-stl.png` |
 
-Ao adicionar as imagens, vale manter o mesmo enquadramento e incluir a configuração relevante na legenda — por exemplo, `220 × 220 mm · 10 m · espiral redonda`.
+As capturas atuais foram geradas automaticamente em uma janela de 1440 × 960 px, usando uma mesa de 220 × 220 mm, 10 m de comprimento e 1,2 mm de folga entre voltas. Ao adicionar novas imagens, vale manter o mesmo enquadramento e incluir a configuração relevante na legenda.
 
 ## Acessibilidade
 
